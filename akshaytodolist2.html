@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Modern Todo App</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+    transition:0.3s ease;
+}
+
+
+
+body{
+
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:
+    linear-gradient(
+        135deg,
+        #141e30,
+        #243b55,
+        #4f46e5
+    );
+
+    overflow:hidden;
+}
+
+
+
+.todo-box{
+
+    width:400px;
+
+    padding:30px;
+
+    border-radius:28px;
+
+    background:rgba(255,255,255,0.15);
+
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,0.2);
+
+    box-shadow:
+    0 8px 32px rgba(0,0,0,0.25);
+
+    color:white;
+}
+
+
+
+h1{
+
+    text-align:center;
+
+    margin-bottom:25px;
+
+    font-size:40px;
+
+    font-weight:700;
+
+    letter-spacing:1px;
+}
+
+
+.input-box{
+
+    display:flex;
+
+    gap:12px;
+
+    margin-bottom:22px;
+}
+
+
+
+input{
+
+    flex:1;
+
+    padding:14px 18px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:16px;
+
+    background:rgba(255,255,255,0.18);
+
+    color:white;
+
+    font-size:15px;
+}
+
+input::placeholder{
+
+    color:rgba(255,255,255,0.7);
+}
+
+
+
+button{
+
+    border:none;
+
+    outline:none;
+
+    cursor:pointer;
+
+    font-weight:600;
+}
+
+
+
+button:hover{
+
+    transform:translateY(-2px) scale(1.03);
+}
+
+
+
+.add-btn{
+
+    background:white;
+
+    color:#4f46e5;
+
+    padding:12px 18px;
+
+    border-radius:16px;
+}
+
+.add-btn:hover{
+
+    box-shadow:0 5px 15px rgba(255,255,255,0.35);
+}
+
+
+
+.filters{
+
+    display:flex;
+
+    gap:10px;
+
+    margin-bottom:20px;
+}
+
+.filters button{
+
+    flex:1;
+
+    padding:10px;
+
+    border-radius:14px;
+
+    background:rgba(255,255,255,0.15);
+
+    color:white;
+}
+
+.filters button:hover{
+
+    background:white;
+
+    color:#4f46e5;
+}
+
+
+
+.active{
+
+    background:white !important;
+
+    color:#4f46e5 !important;
+}
+
+
+
+ul{
+
+    list-style:none;
+}
+
+
+
+li{
+
+    margin-top:14px;
+
+    padding:14px 16px;
+
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.12);
+
+    backdrop-filter:blur(10px);
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+}
+
+
+
+li:hover{
+
+    transform:scale(1.02);
+
+    background:rgba(255,255,255,0.18);
+}
+
+
+
+.done{
+
+    text-decoration:line-through;
+
+    opacity:0.6;
+}
+
+
+
+.task-btns{
+
+    display:flex;
+
+    gap:8px;
+}
+
+.task-btns button{
+
+    width:38px;
+
+    height:38px;
+
+    border-radius:12px;
+
+    color:white;
+
+    font-size:15px;
+}
+
+
+
+.complete{
+
+    background:#00c853;
+}
+
+.complete:hover{
+
+    box-shadow:0 5px 15px rgba(0,200,83,0.4);
+}
+
+
+
+.delete{
+
+    background:#ff3d00;
+}
+
+.delete:hover{
+
+    box-shadow:0 5px 15px rgba(255,61,0,0.4);
+}
+
+
+
+@media(max-width:450px){
+
+    .todo-box{
+
+        width:92%;
+
+        padding:24px;
+    }
+
+    h1{
+
+        font-size:32px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="todo-box">
+
+    <h1>To Do List</h1>
+
+    
+
+    <div class="input-box">
+
+        <input
+        type="text"
+        id="task"
+        placeholder="Enter your task">
+
+        <button
+        class="add-btn"
+        onclick="addTask()">
+
+        Add
+
+        </button>
+
+    </div>
+
+    
+
+    <div class="filters">
+
+        <button
+        id="allBtn"
+        class="active"
+        onclick="setFilter('all')">
+
+        All
+
+        </button>
+
+        <button
+        id="completedBtn"
+        onclick="setFilter('completed')">
+
+        Completed
+
+        </button>
+
+        <button
+        id="pendingBtn"
+        onclick="setFilter('pending')">
+
+        Pending
+
+        </button>
+
+    </div>
+
+    
+
+    <ul id="list"></ul>
+
+</div>
+
+<script>
+
+
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+
+
+let filter = "all";
+
+
+
+function save(){
+
+    localStorage.setItem(
+        "tasks",
+        JSON.stringify(tasks)
+    );
+}
+
+
+
+function addTask(){
+
+    let input =
+    document.getElementById("task");
+
+    if(input.value.trim() != ""){
+
+        tasks.push({
+
+            text:input.value,
+
+            done:false
+        });
+
+        input.value = "";
+
+        save();
+
+        showTasks();
+    }
+}
+
+
+
+function toggleTask(i){
+
+    tasks[i].done =
+    !tasks[i].done;
+
+    save();
+
+    showTasks();
+}
+
+
+
+function deleteTask(i){
+
+    tasks.splice(i,1);
+
+    save();
+
+    showTasks();
+}
+
+
+
+function setFilter(type){
+
+    filter = type;
+
+    
+
+    document
+    .querySelectorAll(".filters button")
+    .forEach(btn=>{
+
+        btn.classList.remove("active");
+    });
+
+    
+
+    if(type=="all"){
+
+        document
+        .getElementById("allBtn")
+        .classList.add("active");
+    }
+
+    if(type=="completed"){
+
+        document
+        .getElementById("completedBtn")
+        .classList.add("active");
+    }
+
+    if(type=="pending"){
+
+        document
+        .getElementById("pendingBtn")
+        .classList.add("active");
+    }
+
+    showTasks();
+}
+
+
+
+function showTasks(){
+
+    let list =
+    document.getElementById("list");
+
+    list.innerHTML = "";
+
+    tasks.forEach((task,i)=>{
+
+        /* FILTER CONDITIONS */
+
+        if(
+            filter=="completed"
+            &&
+            !task.done
+        ) return;
+
+        if(
+            filter=="pending"
+            &&
+            task.done
+        ) return;
+
+        
+
+        list.innerHTML += `
+
+        <li>
+
+            <span class="${
+                task.done ? 'done' : ''
+            }">
+
+                ${task.text}
+
+            </span>
+
+            <div class="task-btns">
+
+                <button
+                class="complete"
+                onclick="toggleTask(${i})">
+
+                <i class="fa-solid fa-check"></i>
+
+                </button>
+
+                <button
+                class="delete"
+                onclick="deleteTask(${i})">
+
+                <i class="fa-solid fa-trash"></i>
+
+                </button>
+
+            </div>
+
+        </li>
+
+        `;
+    });
+}
+
+
+
+showTasks();
+
+</script>
+
+</body>
+</html>
